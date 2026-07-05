@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Local Environment Variables
+.env
+
+# Uploads Folder Content (except directory structure if needed, but we ignore everything inside)
+src/uploads/*
+!src/uploads/.gitkeep
+
+# Logs and system files
+*.log
+.DS_Store
+Thumbs.db

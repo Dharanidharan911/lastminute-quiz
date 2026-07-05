@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LastMinute AI - Quiz & Study Plan Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="glow-bg"></div>
+  
+  <div class="app-container">
+    <!-- Header -->
+    <header class="main-header">
+      <div class="logo">LastMinute AI <span>🚀</span></div>
+      <p class="subtitle">Turn your syllabus or exam notes into an AI-powered quiz and get a custom last-minute study plan instantly.</p>
+    </header>
+
+    <div class="main-grid">
+      <!-- Left Panel: Upload/Quiz/Results -->
+      <main class="primary-card">
+        
+        <!-- Step 1: Upload Syllabus PDF -->
+        <section id="upload-section" class="active">
+          <div class="section-header">
+            <h2>1. Upload Your Material</h2>
+            <p>Upload a class syllabus, lecture notes, or study guide (PDF format, max 10MB).</p>
+          </div>
+          
+          <form id="upload-form" class="upload-area">
+            <input type="file" id="file-input" name="file" accept=".pdf" hidden />
+            <div id="drop-zone" class="drop-zone">
+              <div class="upload-icon">📄</div>
+              <div class="upload-text">
+                <span class="highlight">Click to upload</span> or drag and drop your PDF here
+              </div>
+              <div id="selected-file-name" class="file-name"></div>
+            </div>
+            
+            <button type="submit" id="generate-btn" class="btn btn-primary" disabled>
+              Generate AI Quiz
+            </button>
+          </form>
+        </section>
+
+        <!-- Loading Screen -->
+        <section id="loading-section" class="hidden">
+          <div class="loader-container">
+            <div class="spinner"></div>
+            <h3 id="loading-title">Extracting Text...</h3>
+            <p id="loading-status">Analyzing syllabus structure using pdf-parse...</p>
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" id="progress-fill"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 2: Attempt Quiz -->
+        <section id="quiz-section" class="hidden">
+          <div class="quiz-info-bar">
+            <div>
+              <h2 id="quiz-title">Quiz</h2>
+              <span id="quiz-subject" class="badge">Subject</span>
+            </div>
+            <button id="cancel-quiz-btn" class="btn btn-outline btn-sm">Cancel</button>
+          </div>
+
+          <div class="student-info-input">
+            <label for="student-name">Your Name</label>
+            <input type="text" id="student-name" placeholder="Enter your name to start..." required />
+          </div>
+
+          <form id="quiz-form">
+            <div id="questions-container" class="questions-list">
+              <!-- Dynamically populated -->
+            </div>
+
+            <button type="submit" id="submit-quiz-btn" class="btn btn-primary btn-full">
+              Grade My Quiz & Get Study Plan
+            </button>
+          </form>
+        </section>
+
+        <!-- Step 3: Quiz Score & AI Feedback -->
+        <section id="results-section" class="hidden">
+          <div class="results-header">
+            <h2>Evaluation & Revision Plan</h2>
+            <button id="start-new-btn" class="btn btn-outline">Upload New Syllabus</button>
+          </div>
+
+          <div class="score-card">
+            <div class="score-ring">
+              <span id="score-text">0/10</span>
+              <span class="score-label">Score</span>
+            </div>
+            <div class="score-details">
+              <h3 id="score-greeting">Good Effort!</h3>
+              <p id="score-analysis">Here is your customized learning path. Scroll down to review wrong answers and read your personal last-minute revision study plan.</p>
+            </div>
+          </div>
+
+          <!-- Tabs for Revision Summary vs Correct Answers -->
+          <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('revision-tab')">📚 AI Revision Summary</button>
+            <button class="tab-btn" onclick="switchTab('answers-tab')">✅ Correct Solutions</button>
+          </div>
+
+          <!-- Tab Content: Revision Summary -->
+          <div id="revision-tab" class="tab-content active">
+            <div class="feedback-grid">
+              
+              <!-- Weak Topics -->
+              <div class="feedback-card">
+                <div class="feedback-card-header">
+                  <span class="card-icon">🛑</span>
+                  <h4>Weak Topics</h4>
+                </div>
+                <div id="weak-topics-container" class="badge-container">
+                  <!-- Badges -->
+                </div>
+              </div>
+
+              <!-- Important Concepts -->
+              <div class="feedback-card">
+                <div class="feedback-card-header">
+                  <span class="card-icon">💡</span>
+                  <h4>Key Concepts to Revise</h4>
+                </div>
+                <ul id="concepts-list" class="styled-list">
+                  <!-- List items -->
+                </ul>
+              </div>
+
+              <!-- Study Plan -->
+              <div class="feedback-card span-2">
+                <div class="feedback-card-header">
+                  <span class="card-icon">📅</span>
+                  <h4>Last-Minute Revision Plan</h4>
+                </div>
+                <p id="study-plan-text" class="plan-paragraph"></p>
+              </div>
+
+              <!-- Quick Tips -->
+              <div class="feedback-card span-2">
+                <div class="feedback-card-header">
+                  <span class="card-icon">⚡</span>
+                  <h4>5 Quick Tips for Better Scoring</h4>
+                </div>
+                <ul id="tips-list" class="numbered-list">
+                  <!-- Tips -->
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab Content: Correct Answers -->
+          <div id="answers-tab" class="tab-content">
+            <div id="answers-container" class="answers-review-list">
+              <!-- Review questions -->
+            </div>
+          </div>
+
+        </section>
+
+      </main>
+
+      <!-- Right Panel: Attempt History -->
+      <aside class="sidebar-card">
+        <div class="sidebar-header">
+          <h3>🕒 Quiz History</h3>
+          <button id="refresh-history-btn" class="btn-icon" title="Refresh History">🔄</button>
+        </div>
+        <div id="history-container" class="history-list">
+          <!-- Dynamically populated -->
+          <div class="history-empty">No attempts found yet. Make a quiz and take it!</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
